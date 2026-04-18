@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evolve Fitness</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@300;400;600;700&family=Barlow:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #0a0a0a;
+    --off-black: #111111;
+    --deep: #161616;
+    --gold: #c9a84c;
+    --gold-light: #e8c96a;
+    --white: #f5f5f0;
+    --grey: #777770;
+    --mid: #aaaaaa;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Barlow', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 28px 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: background 0.4s;
+  }
+
+  nav.scrolled {
+    background: rgba(10,10,10,0.96);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(201,168,76,0.08);
+  }
+
+  .nav-logo img { height: 40px; }
+  .nav-logo-text {
+    display: none;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 26px;
+    letter-spacing: 0.12em;
+    color: var(--white);
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 48px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--mid);
+    text-decoration: none;
+    transition: color 0.3s;
+    position: relative;
+  }
+
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -5px; left: 0;
+    width: 0; height: 1px;
+    background: var(--gold);
+    transition: width 0.3s;
+  }
+
+  .nav-links a:hover { color: var(--gold); }
+  .nav-links a:hover::after { width: 100%; }
+
+  /* HERO */
+  #hero {
+    min-height: 100vh;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 64px;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 55% 70% at 85% 50%, rgba(201,168,76,0.05) 0%, transparent 65%),
+      linear-gradient(160deg, #0a0a0a 0%, #0f0f0f 60%, #0a0a0a 100%);
+  }
+
+  .hero-accent {
+    position: absolute;
+    right: 15%;
+    top: 15%;
+    bottom: 15%;
+    width: 1px;
+    background: linear-gradient(to bottom, transparent, rgba(201,168,76,0.25), transparent);
+    opacity: 0;
+    animation: fadeIn 1.5s 1.2s forwards;
+  }
+
+  @keyframes fadeIn { to { opacity: 1; } }
+
+  .hero-eyebrow {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.45em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 20px;
+    opacity: 0;
+    animation: riseIn 0.9s 0.2s forwards;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .hero-eyebrow::before {
+    content: '';
+    display: block;
+    width: 28px; height: 1px;
+    background: var(--gold);
+  }
+
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(72px, 11vw, 160px);
+    line-height: 0.92;
+    letter-spacing: 0.03em;
+    color: var(--white);
+    z-index: 1;
+    opacity: 0;
+    animation: riseIn 0.9s 0.4s forwards;
+  }
+
+  .hero-title .accent { color: var(--gold); }
+
+  .hero-sub {
+    margin-top: 28px;
+    font-size: 15px;
+    font-weight: 300;
+    letter-spacing: 0.08em;
+    color: var(--grey);
+    line-height: 1.8;
+    max-width: 380px;
+    z-index: 1;
+    opacity: 0;
+    animation: riseIn 0.9s 0.6s forwards;
+  }
+
+  .hero-scroll-hint {
+    position: absolute;
+    bottom: 44px;
+    left: 64px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    opacity: 0;
+    animation: riseIn 0.9s 1s forwards;
+  }
+
+  .scroll-bar {
+    width: 1px;
+    height: 48px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 1; }
+  }
+
+  .scroll-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--grey);
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+  }
+
+  @keyframes riseIn {
+    from { opacity: 0; transform: translateY(28px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* TICKER */
+  .ticker {
+    background: var(--gold);
+    overflow: hidden;
+    padding: 13px 0;
+    white-space: nowrap;
+  }
+
+  .ticker-track {
+    display: inline-flex;
+    animation: roll 22s linear infinite;
+  }
+
+  .ticker-item {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 17px;
+    letter-spacing: 0.18em;
+    color: var(--black);
+    padding: 0 36px;
+  }
+
+  .ticker-sep { color: rgba(0,0,0,0.25); padding: 0 8px; }
+
+  @keyframes roll {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+  }
+
+  /* SECTION SHARED */
+  section { padding: 110px 64px; }
+
+  .section-eyebrow {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--gold);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+
+  .section-eyebrow::before {
+    content: '';
+    width: 28px; height: 1px;
+    background: var(--gold);
+  }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(44px, 5.5vw, 72px);
+    letter-spacing: 0.04em;
+    line-height: 1;
+    color: var(--white);
+  }
+
+  /* REVEAL */
+  .reveal {
+    opacity: 0;
+    transform: translateY(36px);
+    transition: opacity 0.75s ease, transform 0.75s ease;
+  }
+
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .d1 { transition-delay: 0.1s; }
+  .d2 { transition-delay: 0.2s; }
+  .d3 { transition-delay: 0.3s; }
+  .d4 { transition-delay: 0.4s; }
+  .d5 { transition-delay: 0.5s; }
+
+  /* PRICING */
+  #pricing { background: var(--off-black); }
+
+  .pricing-intro {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 56px;
+    flex-wrap: wrap;
+    gap: 24px;
+  }
+
+  .pricing-note {
+    font-size: 13px;
+    color: var(--grey);
+    line-height: 1.9;
+    max-width: 280px;
+    text-align: right;
+  }
+
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 2px;
+  }
+
+  .price-card {
+    background: var(--deep);
+    padding: 36px 26px 40px;
+    border-top: 2px solid transparent;
+    transition: border-color 0.3s, transform 0.35s, background 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .price-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(140deg, rgba(201,168,76,0.04), transparent 60%);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .price-card:hover {
+    transform: translateY(-6px);
+    border-top-color: var(--gold);
+    background: #1a1a1a;
+  }
+
+  .price-card:hover::before { opacity: 1; }
+
+  .price-card.featured {
+    background: var(--gold);
+    border-top-color: var(--gold-light);
+  }
+
+  .price-card.featured:hover { background: var(--gold-light); }
+
+  .price-tag {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--gold);
+    display: block;
+    margin-bottom: 18px;
+  }
+
+  .price-card.featured .price-tag { color: rgba(0,0,0,0.4); }
+
+  .price-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--white);
+    margin-bottom: 22px;
+    line-height: 1.25;
+  }
+
+  .price-card.featured .price-name { color: var(--black); }
+
+  .price-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 58px;
+    color: var(--white);
+    line-height: 1;
+  }
+
+  .price-card.featured .price-num { color: var(--black); }
+
+  .price-per {
+    font-size: 12px;
+    color: var(--grey);
+    letter-spacing: 0.1em;
+    margin-top: 4px;
+    margin-bottom: 26px;
+  }
+
+  .price-card.featured .price-per { color: rgba(0,0,0,0.45); }
+
+  .price-rule {
+    height: 1px;
+    background: rgba(255,255,255,0.07);
+    margin-bottom: 22px;
+  }
+
+  .price-card.featured .price-rule { background: rgba(0,0,0,0.12); }
+
+  .price-feat {
+    font-size: 13px;
+    color: var(--grey);
+    line-height: 1.65;
+    padding: 5px 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+  }
+
+  .price-feat::before {
+    content: '—';
+    color: var(--gold);
+    font-size: 10px;
+    flex-shrink: 0;
+    margin-top: 3px;
+  }
+
+  .price-card.featured .price-feat { color: rgba(0,0,0,0.6); }
+  .price-card.featured .price-feat::before { color: rgba(0,0,0,0.35); }
+
+  /* DIVIDER */
+  .gold-rule {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(to right, transparent, rgba(201,168,76,0.25), transparent);
+  }
+
+  /* CONTACT */
+  #contact { background: var(--black); position: relative; overflow: hidden; }
+
+  #contact::before {
+    content: 'EF';
+    position: absolute;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 400px;
+    color: rgba(255,255,255,0.015);
+    right: -40px;
+    bottom: -60px;
+    line-height: 1;
+    pointer-events: none;
+    user-select: none;
+    letter-spacing: -0.05em;
+  }
+
+  .contact-row {
+    display: flex;
+    gap: 2px;
+    margin-top: 56px;
+  }
+
+  .contact-block {
+    flex: 1;
+    background: var(--deep);
+    padding: 40px 36px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    border-top: 2px solid transparent;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+
+  .contact-block:hover {
+    border-top-color: var(--gold);
+    transform: translateY(-4px);
+  }
+
+  .cb-icon { font-size: 22px; margin-bottom: 4px; display: block; }
+
+  .cb-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  .cb-value {
+    font-size: 16px;
+    color: var(--white);
+    text-decoration: none;
+    font-weight: 400;
+    line-height: 1.5;
+    transition: color 0.3s;
+    display: block;
+  }
+
+  a.cb-value:hover { color: var(--gold); }
+
+  .cb-sub {
+    font-size: 12px;
+    color: var(--grey);
+    line-height: 1.6;
+  }
+
+  /* FOOTER */
+  footer {
+    background: var(--off-black);
+    border-top: 1px solid rgba(255,255,255,0.04);
+    padding: 32px 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .footer-logo img { height: 30px; opacity: 0.6; transition: opacity 0.3s; }
+  .footer-logo img:hover { opacity: 1; }
+  .footer-logo-text {
+    display: none;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 0.12em;
+    color: rgba(255,255,255,0.4);
+  }
+
+  .footer-copy { font-size: 11px; color: rgba(255,255,255,0.18); letter-spacing: 0.1em; }
+
+  .footer-ig a {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--grey);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+
+  .footer-ig a:hover { color: var(--gold); }
+
+  /* RESPONSIVE */
+  @media (max-width: 960px) {
+    nav { padding: 22px 28px; }
+    .nav-links { display: none; }
+    #hero { padding: 0 28px; }
+    section { padding: 80px 28px; }
+    .pricing-grid { grid-template-columns: 1fr 1fr; }
+    .pricing-intro { flex-direction: column; align-items: flex-start; }
+    .pricing-note { text-align: left; }
+    .contact-row { flex-direction: column; }
+    footer { padding: 28px; flex-direction: column; gap: 16px; text-align: center; }
+    .hero-scroll-hint { left: 28px; }
+  }
+
+  @media (max-width: 560px) {
+    .pricing-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<nav id="mainNav">
+  <a class="nav-logo" href="#">
+    <img src="logo.png" alt="Evolve Fitness"
+         onerror="this.style.display='none'; this.nextSibling.style.display='block'">
+    <span class="nav-logo-text">EVOLVE FITNESS</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-accent"></div>
+  <div class="hero-eyebrow">Premium Training Facility</div>
+  <h1 class="hero-title">FORGE<br>YOUR<br><span class="accent">EDGE</span></h1>
+  <p class="hero-sub">Elite equipment. Expert coaching. Uncompromising standards. Built for those who take it seriously.</p>
+  <div class="hero-scroll-hint">
+    <div class="scroll-bar"></div>
+    <span class="scroll-label">Scroll</span>
+  </div>
+</section>
+
+<div class="ticker" aria-hidden="true">
+  <div class="ticker-track">
+    <span class="ticker-item">STRENGTH TRAINING</span><span class="ticker-sep">◆</span>
+    <span class="ticker-item">PERSONAL COACHING</span><span class="ticker-sep">◆</span>
+    <span class="ticker-item">EVOLVE FITNESS</span><span class="ticker-sep">◆</span>
+    <span class="ticker-item">CARDIO & CONDITIONING</span><span class="ticker-sep">◆</span>
+    <span class="ticker-item">BUILT FOR CHAMPIONS</span><span class="ticker-sep">◆</span>
+    <span class="ticker-item">DAILY PASSES AVAILABLE</span><span class="ticker-sep">◆</span>
+    <span class="ticker-item">STRENGTH TRAINING</span><span class="ticker-sep">◆</span>
+    <span class="ticker-item">PERSONAL COACHING</span><span class="ticker-sep">◆</span>
+    <span class="ticker-item">EVOLVE FITNESS</span><span class="ticker-sep">◆</span>
+    <span class="ticker-item">CARDIO & CONDITIONING</span><span class="ticker-sep">◆</span>
+    <span class="ticker-item">BUILT FOR CHAMPIONS</span><span class="ticker-sep">◆</span>
+    <span class="ticker-item">DAILY PASSES AVAILABLE</span><span class="ticker-sep">◆</span>
+  </div>
+</div>
+
+<section id="pricing">
+  <div class="pricing-intro">
+    <div>
+      <div class="section-eyebrow">Membership Options</div>
+      <h2 class="section-title">PRICING</h2>
+    </div>
+    <p class="pricing-note">Transparent pricing.<br>No hidden fees.<br>Full facility access included.</p>
+  </div>
+
+  <div class="pricing-grid">
+
+    <div class="price-card reveal d1">
+      <span class="price-tag">Drop-in</span>
+      <div class="price-name">Daily Pass</div>
+      <div class="price-num">$5</div>
+      <div class="price-per">per visit</div>
+      <div class="price-rule"></div>
+      <div class="price-feat">Full gym access</div>
+      <div class="price-feat">All equipment</div>
+      <div class="price-feat">No commitment</div>
+    </div>
+
+    <div class="price-card featured reveal d2">
+      <span class="price-tag">Most Popular</span>
+      <div class="price-name">Monthly Membership</div>
+      <div class="price-num">$30</div>
+      <div class="price-per">per month</div>
+      <div class="price-rule"></div>
+      <div class="price-feat">Unlimited access</div>
+      <div class="price-feat">All equipment & facilities</div>
+      <div class="price-feat">Flexible schedule</div>
+    </div>
+
+    <div class="price-card reveal d3">
+      <span class="price-tag">Together</span>
+      <div class="price-name">Couples Membership</div>
+      <div class="price-num">$50</div>
+      <div class="price-per">per month · 2 people</div>
+      <div class="price-rule"></div>
+      <div class="price-feat">Unlimited access for two</div>
+      <div class="price-feat">Best value per person</div>
+      <div class="price-feat">Shared schedule</div>
+    </div>
+
+    <div class="price-card reveal d4">
+      <span class="price-tag">Single Session</span>
+      <div class="price-name">Single PT Session</div>
+      <div class="price-num">$20</div>
+      <div class="price-per">per session</div>
+      <div class="price-rule"></div>
+      <div class="price-feat">One-on-one coaching</div>
+      <div class="price-feat">Form & technique focus</div>
+      <div class="price-feat">Any goal</div>
+    </div>
+
+    <div class="price-card reveal d5">
+      <span class="price-tag">Elite Package</span>
+      <div class="price-name">Personal Trainer</div>
+      <div class="price-num">$150</div>
+      <div class="price-per">full package</div>
+      <div class="price-rule"></div>
+      <div class="price-feat">Custom training program</div>
+      <div class="price-feat">Monthly subscription</div>
+      <div class="price-feat">Ongoing support</div>
+    </div>
+
+  </div>
+</section>
+
+<div class="gold-rule"></div>
+
+<section id="contact">
+  <div class="section-eyebrow">Find Us</div>
+  <h2 class="section-title">CONTACT</h2>
+
+  <div class="contact-row">
+
+    <div class="contact-block reveal d1">
+      <span class="cb-icon">📞</span>
+      <span class="cb-label">Phone</span>
+      <a href="tel:+96176355076" class="cb-value">+961 76 355 076</a>
+      <span class="cb-sub">Call or WhatsApp us anytime</span>
+    </div>
+
+    <div class="contact-block reveal d2">
+      <span class="cb-icon">📸</span>
+      <span class="cb-label">Instagram</span>
+      <a href="https://www.instagram.com/evolve452?igsh=MW05ejhwcWZlNHFzZg==" target="_blank" class="cb-value">@evolve452</a>
+      <span class="cb-sub">Follow for updates & motivation</span>
+    </div>
+
+    <div class="contact-block reveal d3">
+      <span class="cb-icon">📍</span>
+      <span class="cb-label">Location</span>
+      <span class="cb-value">Qalaa main road ,shaaban center ,baabda ,lebanon</span>
+      <span class="cb-sub">DM us on Instagram for exact address</span>
+    </div>
+
+   
+
+  </div>
+</section>
+
+<footer>
+  <a class="footer-logo" href="#">
+    <img src="logo.png" alt="Evolve Fitness"
+         onerror="this.style.display='none'; this.nextSibling.style.display='block'">
+    <span class="footer-logo-text">EVOLVE FITNESS</span>
+  </a>
+  <span class="footer-copy">© 2026 Evolve Fitness. All rights reserved.</span>
+  <div class="footer-ig">
+    <a href="https://instagram.com/evolvefitness" target="_blank">@evolvefitness</a>
+  </div>
+</footer>
+
+<script>
+  const nav = document.getElementById('mainNav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 60);
+  }, { passive: true });
+
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
